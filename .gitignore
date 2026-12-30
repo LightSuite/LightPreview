@@ -1,0 +1,7 @@
+/build/
+/dist/
+.vs/
+*.user
+*.pdb
+*.obj
+__pycache__/
