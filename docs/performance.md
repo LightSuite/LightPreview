@@ -1,5 +1,25 @@
 # Light Preview performance
 
+## 0.5.4 opening speed
+
+The published 755,712-byte executable ran on Windows 11 x64 with a Ryzen 9 9900X, 24 logical processors, a GeForce RTX 4090 and integrated AMD graphics. The display was set to 3440 × 1440 at 96 DPI. These tests used a separate desktop, with the tray running and the optional PDFium renderer installed. Windows animations were off.
+
+| Sample | Window visible (ms) | Ready (ms) | Private at ready (MiB) |
+| --- | ---: | ---: | ---: |
+| Plain text, 56 bytes | 33.7 | 34.3 | 3.9 |
+| PNG, 944 × 571 | 30.5 | 34.2 | 6.2 |
+| JPEG, 3840 × 2400 | 50.1 | 71.7 | 11.3 |
+| Illustrated PDF, 3 pages | 37.2 | 44.5 | 7.5 |
+| JPEG, 8000 × 6000 | 220.7 | 264.6 | 14.1 |
+| PNG, 8000 × 6000 | 162.2 | 268.1 | 16.3 |
+| SVG, 500 fine rectangles | 46.6 | 82.6 | 9.7 |
+| WAV, 8 s, controls | 41.4 | 45.2 | 5.3 |
+| H.264, 640 × 360, controls | 45.3 | 48.3 | 5.7 |
+
+Each row gives medians for 15 new viewer processes after one warm-up. The nine samples ran in rotation for 135 measured launches. The file system cache stayed warm. The clock starts just before process creation, so Explorer selection time is excluded. [ViewerProbe](../scripts/viewer-probe.cs) detects a visible window, waits for the expected format control, requests an immediate redraw and waits for the UI thread to respond. Private bytes at that instant exclude the tray and are not a peak memory reading. The last two rows measure the controls only. For playback startup see the next section.
+
+The smaller PNG and the three-page PDF are the illustrated samples in the README. The 48 MP inputs use the gray pattern and JPEG settings described in the photo tests below. The SVG has a 400 × 300 viewBox and 500 fine vertical rectangles. To repeat a timing run with a local file, use `scripts/measure.ps1 -Exe .\dist\LightPreview.exe -Image <path> -Runs 15` or substitute `-Pdf <path>` for a PDF.
+
 ## 0.5.4 media and Explorer transitions
 
 Tests ran on the same Windows 11 x64 desktop as the photo measurements, at 96 DPI. The tray stayed active. Viewer tests used a separate, noninteractive desktop. The local videos were 12 seconds of H.264 at 30 fps with silent AAC, a 60-frame GOP and a synthetic moving pattern. The desktop and OS caches were not reset between runs. The launch order alternated. Hardware decoding and GPU memory allocation depend on Windows and the driver.

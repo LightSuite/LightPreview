@@ -78,9 +78,50 @@ Save any edits before switching files, opening the grid or closing. **Share** se
 
 ## Performance
 
-The **738 KiB** executable runs the tray and viewer in separate processes. The viewer loads codecs and holds decoded files while open. Closing it lets Windows reclaim that memory.
+**Light Preview v0.5.4** · 738 KiB executable · Windows 11 x64 · Ryzen 9 9900X · 3440 × 1440 at 100% scaling. Results vary with the PC, files and codecs.
 
-On one Windows 11 desktop, the v0.5.4 tray used **2.01 MiB** of private memory shortly after launch. During 15 runs of a 4K H.264 clip, the viewer used a median of **307.5 MiB** of private memory and **0.12%** of total CPU. Dragging the timeline is more demanding. The [measurements](docs/performance.md) cover active seeking, GPU activity, first-frame timing, test files and hardware.
+### Opening speed
+
+| File | Window visible | Preview ready | Private memory |
+| --- | ---: | ---: | ---: |
+| TXT | 33.7 ms | 34.3 ms | 3.9 MiB |
+| PNG · 944 × 571 | 30.5 ms | 34.2 ms | 6.2 MiB |
+| JPEG · 3840 × 2400 | 50.1 ms | 71.7 ms | 11.3 MiB |
+| PDF · 3 pages | 37.2 ms | 44.5 ms | 7.5 MiB |
+| SVG · 500 shapes | 46.6 ms | 82.6 ms | 9.7 MiB |
+| JPEG · 48 MP | 220.7 ms | 264.6 ms | 14.1 MiB |
+| PNG · 48 MP | 162.2 ms | 268.1 ms | 16.3 MiB |
+
+Medians of 15 launches per local file after one warm-up. Timing starts at process launch. A preview counts as ready after the viewer paints and responds. Memory was sampled at that point. In a separate 50-file sequence, switching to the next title and controls took **22 ms** at the median.
+
+### Media startup
+
+| Format | Controls visible | First frame ready | Playback started |
+| --- | ---: | ---: | ---: |
+| WAV | 39 ms | — | 82 ms |
+| MP3 | 135 ms | — | 232 ms |
+| FLAC | 110 ms | — | 268 ms |
+| 1080p · H.264 | 39 ms | 358 ms | 370 ms |
+| 4K · H.264 | 38 ms | 343 ms | 357 ms |
+
+Medians of three launches per format in a diagnostic build. Times run from process launch. The last two columns use Windows Media Foundation events. A ready frame may reach the display later.
+
+### Resource use
+
+| Activity | Private memory | CPU | GPU engine |
+| --- | ---: | ---: | ---: |
+| Tray at rest | 2.01 MiB | 0.00% | — |
+| WAV | 9.0 MiB | 0.03% | — |
+| MP3 | 13.2 MiB | 0.03% | — |
+| FLAC | 12.3 MiB | 0.03% | — |
+| Play 1080p | 129.7 MiB | 0.11% | 3.75% |
+| Play 4K | 307.5 MiB | 0.12% | 13.94% |
+| Scrub 1080p | 168.2 MiB | 0.46% | 35.53% |
+| Scrub 4K | 316.9 MiB | 2.37% | 75.85% |
+
+The tray and viewer run separately. The tray recorded no additional CPU time in a six-second idle sample. The other rows cover the viewer alone. CPU is a share of total CPU capacity. GPU shows the busiest engine attributed to the viewer during video playback or continuous dragging. A dash means the metric is omitted or inapplicable.
+
+[Test setup, GPU memory and comparisons with v0.5.3](docs/performance.md)
 
 ## Compatibility
 

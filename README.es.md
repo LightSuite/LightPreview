@@ -8,6 +8,7 @@
   <a href="#descargar">Descargar</a> ·
   <a href="#primeros-pasos">Primeros pasos</a> ·
   <a href="#audio-y-video">Audio y video</a> ·
+  <a href="#rendimiento">Rendimiento</a> ·
   <a href="#componentes-opcionales">Componentes opcionales</a> ·
   <a href="README.md">English</a>
 </p>
@@ -96,9 +97,56 @@ El ZIP incluye el mismo ejecutable, la guía en español e inglés y dos scripts
 
 La reproducción depende de los códecs instalados. El reconocimiento de texto en imágenes usa los idiomas disponibles en Windows. Light Preview procesa las vistas previas en tu equipo y no recopila telemetría.
 
-## Rendimiento y compilación
+## Rendimiento
 
-La versión 0.5.4 ocupa 738 KiB. El visor utiliza un proceso independiente que termina cuando cierras la vista previa. Puedes consultar las [mediciones de memoria, CPU y GPU](docs/performance.md), la [guía técnica](docs/guide.md) y los [avisos de terceros](THIRD_PARTY.md).
+**Light Preview v0.5.4** · Ejecutable de 738 KiB · Windows 11 x64 · Ryzen 9 9900X · 3440 × 1440 con escala al 100 %. Los resultados varían según el equipo, los archivos y los códecs.
+
+### Velocidad de apertura
+
+| Archivo | Ventana visible | Vista lista | Memoria privada |
+| --- | ---: | ---: | ---: |
+| TXT | 33,7 ms | 34,3 ms | 3,9 MiB |
+| PNG · 944 × 571 | 30,5 ms | 34,2 ms | 6,2 MiB |
+| JPEG · 3840 × 2400 | 50,1 ms | 71,7 ms | 11,3 MiB |
+| PDF · 3 páginas | 37,2 ms | 44,5 ms | 7,5 MiB |
+| SVG · 500 figuras | 46,6 ms | 82,6 ms | 9,7 MiB |
+| JPEG · 48 MP | 220,7 ms | 264,6 ms | 14,1 MiB |
+| PNG · 48 MP | 162,2 ms | 268,1 ms | 16,3 MiB |
+
+Medianas de 15 aperturas por archivo local después de una apertura de calentamiento. Se mide desde el inicio del proceso hasta que el visor dibuja la vista y responde. La memoria se registra en ese momento. En otra prueba de 50 cambios, la mediana hasta ver el título y los controles del archivo siguiente fue de **22 ms**.
+
+### Inicio de audio y video
+
+| Formato | Controles visibles | Primer fotograma listo | Inicio de reproducción |
+| --- | ---: | ---: | ---: |
+| WAV | 39 ms | — | 82 ms |
+| MP3 | 135 ms | — | 232 ms |
+| FLAC | 110 ms | — | 268 ms |
+| 1080p · H.264 | 39 ms | 358 ms | 370 ms |
+| 4K · H.264 | 38 ms | 343 ms | 357 ms |
+
+Medianas de tres aperturas por formato en una compilación de diagnóstico. Los tiempos parten del inicio del proceso. Las dos últimas columnas usan eventos de Windows Media Foundation. El fotograma puede aparecer en pantalla un poco después.
+
+### Consumo de recursos
+
+| Actividad | Memoria privada | CPU | Motor de GPU |
+| --- | ---: | ---: | ---: |
+| Bandeja en reposo | 2,01 MiB | 0,00% | — |
+| WAV | 9,0 MiB | 0,03% | — |
+| MP3 | 13,2 MiB | 0,03% | — |
+| FLAC | 12,3 MiB | 0,03% | — |
+| Reproducción 1080p | 129,7 MiB | 0,11% | 3,75% |
+| Reproducción 4K | 307,5 MiB | 0,12% | 13,94% |
+| Arrastre en 1080p | 168,2 MiB | 0,46% | 35,53% |
+| Arrastre en 4K | 316,9 MiB | 2,37% | 75,85% |
+
+La bandeja y el visor se ejecutan por separado. Durante seis segundos en reposo, la bandeja no registró tiempo adicional de CPU. Las demás filas corresponden solo al visor. La CPU se expresa sobre la capacidad total del equipo. La GPU indica el motor más ocupado por el visor durante la reproducción o el arrastre continuo. Un guion indica que la métrica se omitió o no corresponde.
+
+[Método, memoria de GPU y comparativas con la versión 0.5.3](docs/performance.md)
+
+## Compilación
+
+La [guía técnica](docs/guide.md) incluye los pasos para probar la compilación. Consulta también los [avisos de terceros](THIRD_PARTY.md).
 
 Para compilar, usa Visual Studio 2022 o posterior con **Desarrollo para el escritorio con C++**, MSVC x64 y un SDK de Windows reciente con C++/WinRT.
 
